@@ -16,6 +16,8 @@ repos:
       - id: check-yaml
         # A manifest holds several documents.
         args: [--allow-multiple-documents]
+        # Templates, which aren't YAML until Helm renders them.
+        exclude: ^deploy/chart/templates/
       - id: check-json
       - id: check-added-large-files
         args: [--maxkb=512]
@@ -71,4 +73,5 @@ repos:
           -strict -summary -kubernetes-version 1.36.1 -schema-location
           https://raw.githubusercontent.com/yannh/kubernetes-json-schema/8f3a9bddccbbf525cf0ec3580f752659011e1fa8/{{.NormalizedKubernetesVersion}}-standalone{{.StrictSuffix}}/{{.ResourceKind}}{{.KindSuffix}}.json
         language: docker_image
-        files: ^deploy/.*\.yaml$
+        # The chart's tests hold what it renders to these.
+        files: ^deploy/[^/]+\.yaml$

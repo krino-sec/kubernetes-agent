@@ -1,0 +1,29 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$comment": "Unknown names are refused, so a misspelt namespaces never reads the whole cluster.",
+  "type": "object",
+  "additionalProperties": false,
+  "definitions": {
+    "namespaces": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"type": "string", "pattern": "^[a-z0-9]([-a-z0-9]{0,61}[a-z0-9])?$"}
+    }
+  },
+  "properties": {
+    "global": {"type": "object"},
+    "address": {"type": "string", "pattern": "^(https://.+)?$"},
+    "audience": {"type": "string"},
+    "namespaces": {"$ref": "#/definitions/namespaces"},
+    "excludeNamespaces": {"$ref": "#/definitions/namespaces"},
+    "systemNamespaces": {"type": "boolean"},
+    "serviceAccount": {"type": "string", "minLength": 1},
+    "image": {"type": "string", "minLength": 1},
+    "imagePullSecrets": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "httpsProxy": {"type": "string"},
+    "caConfigMap": {"type": "string"},
+    "resources": {"type": "object"},
+    "nodeSelector": {"type": "object"},
+    "tolerations": {"type": "array", "items": {"type": "object"}}
+  }
+}

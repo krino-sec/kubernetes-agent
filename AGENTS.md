@@ -19,6 +19,8 @@ so a flaw here is a flaw in theirs.
 - CI checks the manifest against Kubernetes' schemas, and the ClusterRole against what the code lists.
   It never installs the agent. Before merging a change to `deploy/` or the `Dockerfile`, install it on
   a local cluster such as k3d and see an inventory arrive, since a release can't be changed.
+- The chart in `deploy/chart` installs what `agent.yaml` and `namespace-role.yaml` do. Change them
+  together, and the tests hold them to each other.
 - Tests use real local servers rather than mocks, and invented names.
 
 ## Conventions

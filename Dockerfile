@@ -1,3 +1,5 @@
+ARG TARGETARCH
+
 # The only place that says which Python the image has. Every stage below follows it.
 FROM python:3.15.2-slim-trixie@sha256:08a4c22c92b79ec821a7ad49768480039ee5b7accac3955228e75366e30abc8e AS python
 
@@ -12,8 +14,22 @@ COPY pyproject.toml uv.lock ./
 COPY src src
 RUN uv sync --frozen --no-dev --no-editable
 
+# Helm, for testing the chart and releasing it. It is never in the image.
+FROM python AS helm-amd64
+ADD --checksum=sha256:6cdf79e68da335e67f615c89c9ff090ff4733dbfef5ee8fd5f93ffbdd7460656 \
+    https://get.helm.sh/helm-v4.3.3-linux-amd64.tar.gz /helm.tar.gz
+FROM python AS helm-arm64
+ADD --checksum=sha256:4df87b2eb63600185b960efb3eb16524e4cc50a0165555943639fae4ca462637 \
+    https://get.helm.sh/helm-v4.3.3-linux-arm64.tar.gz /helm.tar.gz
+FROM helm-${TARGETARCH} AS helm-unpacked
+RUN tar --extract --file /helm.tar.gz --strip-components 1 --wildcards '*/helm'
+FROM scratch AS helm
+COPY --from=helm-unpacked /helm /
+
 # The tests, on the same Python as the image.
 FROM build AS test
+ENV REQUIRE_HELM=1
+COPY --from=helm /helm /usr/local/bin/helm
 RUN uv sync --frozen --no-editable
 COPY deploy deploy
 COPY tests tests
