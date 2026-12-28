@@ -1,5 +1,6 @@
 *
 !LICENSE
+!deploy
 !pyproject.toml
 !src
 !tests

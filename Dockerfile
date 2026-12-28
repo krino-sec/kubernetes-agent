@@ -15,6 +15,7 @@ RUN uv sync --frozen --no-dev --no-editable
 # The tests, on the same Python as the image.
 FROM build AS test
 RUN uv sync --frozen --no-editable
+COPY deploy deploy
 COPY tests tests
 CMD ["/opt/krino/bin/pytest", "-p", "no:cacheprovider"]
 
