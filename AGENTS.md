@@ -1,0 +1,24 @@
+# AGENTS.md
+
+The public agent that tells Krino what a Kubernetes cluster runs. It runs inside customers' clusters,
+so a flaw here is a flaw in theirs.
+
+## Rules
+
+- It reads pods and ReplicaSets, with `get` and `list`, and nothing else. Never Secrets or ConfigMaps.
+- Send only what the README's table lists. A new field changes the table in the same commit, and never
+  comes from environment variables, arguments or annotations.
+- It reports facts and decides nothing. Which workloads are live is Krino's to work out, so a change
+  to those rules never needs a new agent. Krino's `docs/kubernetes.md` defines the inventory.
+- It accepts no connections, follows no redirects and sends tokens only over HTTPS.
+- No runtime dependencies beyond Python's standard library.
+- Never log a token. Quote anything another service said.
+- Pin every action, image and tool by commit SHA, digest or checksum, to a release at least two weeks
+  old.
+- Tests use real local servers rather than mocks, and invented names.
+
+## Conventions
+
+- British English. Wrap at 100 characters.
+- Conventional Commits. Each commit lands on `main` as written and decides the release.
+- No squashing. Rebase onto `main` and keep the history linear.

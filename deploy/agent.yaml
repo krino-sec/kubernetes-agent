@@ -1,0 +1,99 @@
+# Everything the agent needs. Replace the three values marked CHANGE, then apply it.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: krino
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: krino-agent
+  namespace: krino
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: krino-agent
+rules:
+  - apiGroups: [""]
+    resources: [pods]
+    verbs: [get, list]
+  - apiGroups: [apps]
+    resources: [replicasets]
+    verbs: [get, list]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: krino-agent
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: krino-agent
+subjects:
+  - kind: ServiceAccount
+    name: krino-agent
+    namespace: krino
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: krino-agent
+  namespace: krino
+  labels:
+    app.kubernetes.io/name: krino-agent
+spec:
+  replicas: 1
+  # Two at once would only refuse each other's inventories.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: krino-agent
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: krino-agent
+    spec:
+      serviceAccountName: krino-agent
+      automountServiceAccountToken: true
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        # Lets the agent read its token.
+        fsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: agent
+          image: ghcr.io/krino-sec/kubernetes-agent@sha256:CHANGE
+          env:
+            - name: KRINO_ADDRESS
+              value: CHANGE
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests:
+              cpu: 10m
+              memory: 64Mi
+            limits:
+              memory: 256Mi
+          volumeMounts:
+            - name: krino-token
+              mountPath: /var/run/secrets/krino
+              readOnly: true
+      volumes:
+        - name: krino-token
+          projected:
+            sources:
+              - serviceAccountToken:
+                  path: token
+                  audience: CHANGE
+                  expirationSeconds: 600

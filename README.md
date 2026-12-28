@@ -1,0 +1,73 @@
+# Krino Kubernetes agent
+
+Tells [Krino](https://krinosec.com) which container images a Kubernetes cluster runs, so findings on
+live images come first. It is being built, and isn't released yet.
+
+Every 15 minutes it lists the cluster's pods and sends them to Krino over HTTPS. It accepts no
+connections, changes nothing, scans nothing and pulls no images. It is Python's standard library and
+the few files in `src/`, so it can be read in one sitting.
+
+## Install
+
+1. In Krino, add a Kubernetes connection. It gives you an address and an audience.
+2. Put both, and the image's digest, where `deploy/agent.yaml` says CHANGE.
+3. Run `kubectl apply -f deploy/agent.yaml`.
+
+The connection says when the first inventory arrives. If it doesn't, `kubectl logs -n krino
+deployment/krino-agent` says why.
+
+## What leaves the cluster
+
+For each pod, only these.
+
+| Sent | Why |
+| --- | --- |
+| Namespace and name | To say where an image runs |
+| The workload that owns it, such as a Deployment | To count a workload once, however many pods it has |
+| The labels `app`, `env`, `environment`, `team`, `tier`, and `app.kubernetes.io/` `name`, `instance`, `component` and `part-of` | To say what the workload is |
+| Whether it is being deleted or has ended | To tell what is live |
+| Each container's image ID, state, last exit code and restart policy, and whether it is an init container | To match the image to its scan, and tell what is live |
+
+Environment variables, arguments, commands, annotations, other labels and volumes are never sent. Pods
+that Jobs own and pods in left-out namespaces are never sent either. The agent has no right to read
+Secrets or ConfigMaps.
+
+## How it signs in
+
+There is no secret to store. Kubernetes gives the agent a token that lasts ten minutes and is good
+only for its own connection in Krino. Krino checks it against the cluster's public keys. The agent
+follows no redirects, so the token goes only to Krino's address.
+
+## Settings
+
+Set these as environment variables on the container.
+
+| Name | Meaning |
+| --- | --- |
+| `KRINO_ADDRESS` | Where to send the inventory, from the connection in Krino. Required |
+| `KRINO_NAMESPACES` | The only namespaces to read, separated by commas. All of them if unset |
+| `KRINO_EXCLUDE_NAMESPACES` | Namespaces to leave out, separated by commas |
+| `KRINO_SYSTEM_NAMESPACES` | `true` to include those Kubernetes and GKE run their own parts in, such as `kube-system` |
+| `HTTPS_PROXY` | A proxy to reach Krino through |
+| `SSL_CERT_FILE` | A file of certificate authorities to trust for Krino, if a proxy needs its own |
+
+With `KRINO_NAMESPACES`, the agent needs only a Role and RoleBinding in each of those namespaces, with
+the ClusterRole's rules, in place of the ClusterRole and its binding.
+
+## Development
+
+```sh
+uv sync
+uv run prek install
+uv run pytest
+```
+
+CI runs the tests in the image's own Python.
+
+```sh
+docker build --target test --tag agent-test . && docker run --rm --network none agent-test
+```
+
+## Licence
+
+Apache 2.0. See [LICENSE](LICENSE).
