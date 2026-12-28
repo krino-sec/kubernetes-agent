@@ -140,8 +140,8 @@ jobs:
           # Goes with the release from the start, since a release can't be changed once it is made.
           sed "s|$IMAGE@sha256:CHANGE|$IMAGE:$VERSION@$DIGEST|" deploy/agent.yaml > agent.yaml
           grep --quiet "image: $IMAGE:$VERSION@sha256:[0-9a-f]\{64\}$" agent.yaml
-          gh release create "v$VERSION" agent.yaml --target "$GITHUB_SHA" --title "v$VERSION" \
-            --notes-file notes.md
+          gh release create "v$VERSION" agent.yaml deploy/namespace-role.yaml \
+            --target "$GITHUB_SHA" --title "v$VERSION" --notes-file notes.md
 
   tag:
     needs: [version, attest, release]

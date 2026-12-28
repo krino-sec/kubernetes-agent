@@ -52,8 +52,19 @@ Set these as environment variables on the container.
 | `HTTPS_PROXY` | A proxy to reach Krino through |
 | `SSL_CERT_FILE` | A file of certificate authorities to trust for Krino, if a proxy needs its own |
 
-With `KRINO_NAMESPACES`, the agent needs only a Role and RoleBinding in each of those namespaces, with
-the ClusterRole's rules, in place of the ClusterRole and its binding.
+### Reading only some namespaces
+
+The agent can do without any right to the rest of the cluster.
+
+1. Download `namespace-role.yaml` from the same release as `agent.yaml`.
+2. Run `kubectl apply -n <namespace> -f namespace-role.yaml` for each namespace it should read. If
+   the agent doesn't run as `krino-agent` in `krino`, change the file's `subjects` first.
+3. Delete the ClusterRole and ClusterRoleBinding from `agent.yaml`, and add `KRINO_NAMESPACES` to the
+   container's `env`, naming the same namespaces.
+4. Apply `agent.yaml`. If the agent was already installed, applying it removes nothing, so also run
+   `kubectl delete clusterrolebinding,clusterrole krino-agent`.
+
+If one of the namespaces has no Role, the agent sends nothing and its log names the namespace.
 
 ## Development
 
@@ -78,7 +89,8 @@ Releases stay on 0.x until the agent is stable. Until then a breaking change is 
 read the notes before upgrading.
 
 Each release is an image for amd64 and arm64 at `ghcr.io/krino-sec/kubernetes-agent`, with signed
-provenance, and an `agent.yaml` that pins it by digest. Check where an image was built with this.
+provenance, an `agent.yaml` that pins it by digest, and `namespace-role.yaml`. Check where an image
+was built with this.
 
 ```sh
 gh attestation verify --owner krino-sec oci://ghcr.io/krino-sec/kubernetes-agent@sha256:...

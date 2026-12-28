@@ -1,0 +1,30 @@
+# Lets the agent read one namespace, for clusters where it shouldn't read them all. Apply it to each
+# namespace that KRINO_NAMESPACES lists, and leave the ClusterRole and ClusterRoleBinding out of
+# agent.yaml.
+#
+#   kubectl apply -n <namespace> -f namespace-role.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: krino-agent
+rules:
+  - apiGroups: [""]
+    resources: [pods]
+    verbs: [get, list]
+  - apiGroups: [apps]
+    resources: [replicasets]
+    verbs: [get, list]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: krino-agent
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: krino-agent
+subjects:
+  # Where the agent runs, not the namespace it reads.
+  - kind: ServiceAccount
+    name: krino-agent
+    namespace: krino
