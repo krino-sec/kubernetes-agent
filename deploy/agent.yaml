@@ -1,4 +1,5 @@
-# Everything the agent needs. Replace the three values marked CHANGE, then apply it.
+# Everything the agent needs. Replace each value marked CHANGE, then apply it. A release's copy of this
+# file already names its image.
 apiVersion: v1
 kind: Namespace
 metadata:
