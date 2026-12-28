@@ -62,3 +62,13 @@ repos:
         entry: uv run pyright
         language: system
         pass_filenames: false
+
+      # v0.8.0. The schemas are pinned to a commit too, since the tool reads their latest otherwise.
+      - id: kubeconform
+        name: kubeconform
+        entry: >-
+          ghcr.io/yannh/kubeconform@sha256:faffaf43f95aa6425306e1ab8d6fcad72acb9049158f38e574c085ea1ec0f64e
+          -strict -summary -kubernetes-version 1.36.1 -schema-location
+          https://raw.githubusercontent.com/yannh/kubernetes-json-schema/8f3a9bddccbbf525cf0ec3580f752659011e1fa8/{{.NormalizedKubernetesVersion}}-standalone{{.StrictSuffix}}/{{.ResourceKind}}{{.KindSuffix}}.json
+        language: docker_image
+        files: ^deploy/.*\.yaml$

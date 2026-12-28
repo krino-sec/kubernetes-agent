@@ -16,6 +16,9 @@ so a flaw here is a flaw in theirs.
 - Pin every action, image and tool by commit SHA, digest or checksum, to a release at least two weeks
   old.
 - No npm package runs in a job that can write to the repository or the registry.
+- CI checks the manifest against Kubernetes' schemas, and the ClusterRole against what the code lists.
+  It never installs the agent. Before merging a change to `deploy/` or the `Dockerfile`, install it on
+  a local cluster such as k3d and see an inventory arrive, since a release can't be changed.
 - Tests use real local servers rather than mocks, and invented names.
 
 ## Conventions
