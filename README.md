@@ -1,7 +1,7 @@
 # Krino Kubernetes agent
 
 Tells [Krino](https://krinosec.com) which container images a Kubernetes cluster runs, so findings on
-live images come first. It is being built, and isn't released yet.
+live images come first.
 
 Every 15 minutes it lists the cluster's pods and sends them to Krino over HTTPS. It accepts no
 connections, changes nothing, scans nothing and pulls no images. It is Python's standard library and
@@ -10,8 +10,9 @@ the few files in `src/`, so it can be read in one sitting.
 ## Install
 
 1. In Krino, add a Kubernetes connection. It gives you an address and an audience.
-2. Put both, and the image's digest, where `deploy/agent.yaml` says CHANGE.
-3. Run `kubectl apply -f deploy/agent.yaml`.
+2. Download `agent.yaml` from the [latest release](https://github.com/krino-sec/kubernetes-agent/releases),
+   and put both where it says CHANGE.
+3. Run `kubectl apply -f agent.yaml`.
 
 The connection says when the first inventory arrives. If it doesn't, `kubectl logs -n krino
 deployment/krino-agent` says why.
@@ -66,6 +67,21 @@ CI runs the tests in the image's own Python.
 
 ```sh
 docker build --target test --tag agent-test . && docker run --rm --network none agent-test
+```
+
+## Releases
+
+Every merge to `main` is released from its Conventional Commits. `fix` and `perf` give a patch
+release, and `feat` a minor one. Other types release nothing.
+
+Releases stay on 0.x until the agent is stable. Until then a breaking change is a minor release too, so
+read the notes before upgrading.
+
+Each release is an image for amd64 and arm64 at `ghcr.io/krino-sec/kubernetes-agent`, with signed
+provenance, and an `agent.yaml` that pins it by digest. Check where an image was built with this.
+
+```sh
+gh attestation verify --owner krino-sec oci://ghcr.io/krino-sec/kubernetes-agent@sha256:...
 ```
 
 ## Licence

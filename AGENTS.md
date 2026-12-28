@@ -15,6 +15,7 @@ so a flaw here is a flaw in theirs.
 - Never log a token. Quote anything another service said.
 - Pin every action, image and tool by commit SHA, digest or checksum, to a release at least two weeks
   old.
+- No npm package runs in a job that can write to the repository or the registry.
 - Tests use real local servers rather than mocks, and invented names.
 
 ## Conventions
