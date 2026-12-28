@@ -15,6 +15,7 @@ concurrency:
 
 env:
   IMAGE: ghcr.io/krino-sec/kubernetes-agent
+  CHARTS: ghcr.io/krino-sec/charts
 
 jobs:
   version:
@@ -160,3 +161,44 @@ jobs:
           tagged=$(docker buildx imagetools inspect "$IMAGE:$VERSION" \
             --format '{{.Manifest.Digest}}')
           test "$tagged" = "$DIGEST"
+
+  # Last, so a chart never names a version that isn't there.
+  chart:
+    needs: [version, attest, tag]
+    runs-on: ubuntu-24.04
+    permissions:
+      attestations: write
+      contents: read
+      id-token: write
+      packages: write
+    env:
+      DIGEST: ${{ needs.attest.outputs.digest }}
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The Helm the chart was tested with.
+      - run: docker build --target helm --output "$RUNNER_TEMP/bin" .
+      - run: |
+          sed --in-place "s|$IMAGE@sha256:CHANGE|$IMAGE:$VERSION@$DIGEST|" deploy/chart/values.yaml
+          grep --quiet "^image: $IMAGE:$VERSION@sha256:[0-9a-f]\{64\}$" deploy/chart/values.yaml
+          "$RUNNER_TEMP/bin/helm" package deploy/chart --version "$VERSION" --app-version "$VERSION"
+      - run: >-
+          "$RUNNER_TEMP/bin/helm" registry login ghcr.io --username "$GITHUB_ACTOR"
+          --password-stdin <<< "$TOKEN"
+        env:
+          TOKEN: ${{ github.token }}
+      - id: push
+        run: |
+          "$RUNNER_TEMP/bin/helm" push "kubernetes-agent-$VERSION.tgz" "oci://$CHARTS" 2>&1 \
+            | tee pushed
+          digest=$(sed -n 's/^Digest: \(sha256:[0-9a-f]\{64\}\)$/\1/p' pushed)
+          test -n "$digest"
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-name: ${{ env.CHARTS }}/kubernetes-agent
+          subject-digest: ${{ steps.push.outputs.digest }}
+          push-to-registry: true
+          create-storage-record: false

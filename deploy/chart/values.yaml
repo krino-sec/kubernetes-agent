@@ -1,0 +1,35 @@
+# Where to send the inventory, from the connection in Krino. Required.
+address: ""
+# The audience of the agent's token, from the connection in Krino. Required.
+audience: ""
+
+# The only namespaces to read. The agent then gets a Role in each, and no ClusterRole. Each must
+# already exist. All of the cluster's if empty.
+namespaces: []
+# Namespaces to leave out.
+excludeNamespaces: []
+# Whether to include those Kubernetes and GKE run their own parts in, such as kube-system.
+systemNamespaces: false
+
+# The ServiceAccount to make and run as. It must match the connection in Krino.
+serviceAccount: krino-agent
+
+# A release's copy of this file names its image by digest. Change it only to use a mirror.
+image: ghcr.io/krino-sec/kubernetes-agent@sha256:CHANGE
+# Names of Secrets to pull the image with, if a mirror needs one.
+imagePullSecrets: []
+
+# A proxy to reach Krino through, such as http://proxy.example:3128.
+httpsProxy: ""
+# A ConfigMap in the agent's namespace whose ca.crt holds the certificate authorities to trust for
+# Krino, if a proxy needs its own.
+caConfigMap: ""
+
+resources:
+  requests:
+    cpu: 10m
+    memory: 64Mi
+  limits:
+    memory: 256Mi
+nodeSelector: {}
+tolerations: []

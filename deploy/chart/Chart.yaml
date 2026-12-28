@@ -1,0 +1,10 @@
+apiVersion: v2
+name: kubernetes-agent
+description: Tells Krino which container images a Kubernetes cluster runs
+type: application
+# Each release sets both to the agent's own version.
+version: 0.0.0
+appVersion: 0.0.0
+home: https://krinosec.com
+sources:
+  - https://github.com/krino-sec/kubernetes-agent

@@ -17,6 +17,20 @@ the few files in `src/`, so it can be read in one sitting.
 The connection says when the first inventory arrives. If it doesn't, `kubectl logs -n krino
 deployment/krino-agent` says why.
 
+### With Helm
+
+The chart installs the same things, except that you choose the namespace.
+
+```sh
+helm install krino-agent oci://ghcr.io/krino-sec/charts/kubernetes-agent --version <version> \
+  --namespace krino --create-namespace --set address=<address> --set audience=<audience>
+```
+
+The namespace, and `serviceAccount` if you change it, must match the connection in Krino. The rest of
+the chart's values are in [values.yaml](deploy/chart/values.yaml). If the agent was installed from
+`agent.yaml`, delete that first with `kubectl delete -f agent.yaml`. That deletes its namespace too, so
+check nothing else is in it.
+
 ## What leaves the cluster
 
 For each pod, only these.
@@ -54,7 +68,8 @@ Set these as environment variables on the container.
 
 ### Reading only some namespaces
 
-The agent can do without any right to the rest of the cluster.
+The agent can do without any right to the rest of the cluster. With Helm, set `namespaces`, such as
+`--set 'namespaces={shop,billing}'`, and the chart does all of this.
 
 1. Download `namespace-role.yaml` from the same release as `agent.yaml`.
 2. Run `kubectl apply -n <namespace> -f namespace-role.yaml` for each namespace it should read. If
@@ -74,7 +89,8 @@ uv run prek install
 uv run pytest
 ```
 
-CI runs the tests in the image's own Python.
+The chart's tests are skipped if you don't have Helm. CI runs every test in the image's own Python,
+with Helm.
 
 ```sh
 docker build --target test --tag agent-test . && docker run --rm --network none agent-test
@@ -90,7 +106,8 @@ read the notes before upgrading.
 
 Each release is an image for amd64 and arm64 at `ghcr.io/krino-sec/kubernetes-agent`, with signed
 provenance, an `agent.yaml` that pins it by digest, and `namespace-role.yaml`. Check where an image
-was built with this.
+was built with this. The chart has the same version and its own provenance, and names the image by
+digest.
 
 ```sh
 gh attestation verify --owner krino-sec oci://ghcr.io/krino-sec/kubernetes-agent@sha256:...
