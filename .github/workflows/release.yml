@@ -184,9 +184,8 @@ jobs:
           sed --in-place "s|$IMAGE@sha256:CHANGE|$IMAGE:$VERSION@$DIGEST|" deploy/chart/values.yaml
           grep --quiet "^image: $IMAGE:$VERSION@sha256:[0-9a-f]\{64\}$" deploy/chart/values.yaml
           "$RUNNER_TEMP/bin/helm" package deploy/chart --version "$VERSION" --app-version "$VERSION"
-      - run: >-
-          "$RUNNER_TEMP/bin/helm" registry login ghcr.io --username "$GITHUB_ACTOR"
-          --password-stdin <<< "$TOKEN"
+      # Helm and the attestation both read Docker's credentials. Only Helm reads its own.
+      - run: docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin <<< "$TOKEN"
         env:
           TOKEN: ${{ github.token }}
       - id: push
