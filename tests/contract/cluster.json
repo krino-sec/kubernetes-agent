@@ -1,0 +1,516 @@
+{
+  "pods": [
+    {
+      "metadata": {
+        "name": "api-5d9c-1",
+        "namespace": "shop",
+        "labels": {
+          "app": "api",
+          "team": "payments",
+          "pod-template-hash": "never-sent"
+        },
+        "annotations": {
+          "example.com/note": "never-sent"
+        },
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "kind": "ReplicaSet",
+            "name": "api-5d9c",
+            "controller": true
+          }
+        ]
+      },
+      "spec": {
+        "restartPolicy": "Always",
+        "containers": [
+          {
+            "name": "main",
+            "args": [
+              "--token=never-sent"
+            ],
+            "env": [
+              {
+                "name": "PASSWORD",
+                "value": "never-sent"
+              }
+            ]
+          }
+        ],
+        "initContainers": [
+          {
+            "name": "migrate"
+          },
+          {
+            "name": "proxy",
+            "restartPolicy": "Always"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Running",
+        "initContainerStatuses": [
+          {
+            "name": "migrate",
+            "imageID": "registry.example.com/shop/migrate@sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "image": "registry.example.com/by-tag:1",
+            "ready": false,
+            "restartCount": 0,
+            "state": {
+              "terminated": {
+                "exitCode": 0,
+                "reason": "Completed"
+              }
+            },
+            "lastState": {}
+          },
+          {
+            "name": "proxy",
+            "imageID": "registry.example.com/shop/proxy@sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "image": "registry.example.com/by-tag:1",
+            "ready": true,
+            "restartCount": 0,
+            "state": {
+              "running": {
+                "startedAt": "2099-01-01T00:00:00Z"
+              }
+            },
+            "lastState": {}
+          }
+        ],
+        "containerStatuses": [
+          {
+            "name": "main",
+            "imageID": "registry.example.com/shop/api@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "image": "registry.example.com/by-tag:1",
+            "ready": true,
+            "restartCount": 0,
+            "state": {
+              "running": {
+                "startedAt": "2099-01-01T00:00:00Z"
+              }
+            },
+            "lastState": {}
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "worker-7f4b-1",
+        "namespace": "shop",
+        "labels": {
+          "app.kubernetes.io/name": "worker"
+        },
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "kind": "ReplicaSet",
+            "name": "worker-7f4b",
+            "controller": true
+          }
+        ]
+      },
+      "spec": {
+        "restartPolicy": "Always",
+        "containers": [
+          {
+            "name": "main"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Running",
+        "containerStatuses": [
+          {
+            "name": "main",
+            "imageID": "registry.example.com/shop/api@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "image": "registry.example.com/by-tag:1",
+            "ready": false,
+            "restartCount": 0,
+            "state": {
+              "waiting": {
+                "reason": "CrashLoopBackOff"
+              }
+            },
+            "lastState": {
+              "terminated": {
+                "exitCode": 1,
+                "reason": "Error"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "web-6c8d-1",
+        "namespace": "shop",
+        "labels": {
+          "app": "web"
+        },
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "kind": "ReplicaSet",
+            "name": "web-6c8d",
+            "controller": true
+          }
+        ]
+      },
+      "spec": {
+        "restartPolicy": "Always",
+        "containers": [
+          {
+            "name": "main"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Pending",
+        "containerStatuses": [
+          {
+            "name": "main",
+            "imageID": "",
+            "image": "registry.example.com/by-tag:1",
+            "ready": false,
+            "restartCount": 0,
+            "state": {
+              "waiting": {
+                "reason": "ImagePullBackOff"
+              }
+            },
+            "lastState": {}
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "web-old-1",
+        "namespace": "shop",
+        "labels": {
+          "app": "web"
+        },
+        "deletionTimestamp": "2099-01-01T00:00:00Z",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "kind": "ReplicaSet",
+            "name": "web-old",
+            "controller": true
+          }
+        ]
+      },
+      "spec": {
+        "restartPolicy": "Always",
+        "containers": [
+          {
+            "name": "main"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Running",
+        "containerStatuses": [
+          {
+            "name": "main",
+            "imageID": "registry.example.com/shop/web@sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+            "image": "registry.example.com/by-tag:1",
+            "ready": true,
+            "restartCount": 0,
+            "state": {
+              "running": {
+                "startedAt": "2099-01-01T00:00:00Z"
+              }
+            },
+            "lastState": {}
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "store-0",
+        "namespace": "shop",
+        "labels": {
+          "app": "store"
+        },
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "kind": "StatefulSet",
+            "name": "store",
+            "controller": true
+          }
+        ]
+      },
+      "spec": {
+        "restartPolicy": "Always",
+        "containers": [
+          {
+            "name": "main"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Running",
+        "containerStatuses": [
+          {
+            "name": "main",
+            "imageID": "registry.example.com/shop/store@sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "image": "registry.example.com/by-tag:1",
+            "ready": true,
+            "restartCount": 0,
+            "state": {
+              "running": {
+                "startedAt": "2099-01-01T00:00:00Z"
+              }
+            },
+            "lastState": {}
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "store-1",
+        "namespace": "shop",
+        "labels": {
+          "app": "store"
+        },
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "kind": "StatefulSet",
+            "name": "store",
+            "controller": true
+          }
+        ]
+      },
+      "spec": {
+        "restartPolicy": "Always",
+        "containers": [
+          {
+            "name": "main"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Failed"
+      }
+    },
+    {
+      "metadata": {
+        "name": "import-1",
+        "namespace": "shop",
+        "labels": {},
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "kind": "Job",
+            "name": "import",
+            "controller": true
+          }
+        ]
+      },
+      "spec": {
+        "restartPolicy": "Never",
+        "containers": [
+          {
+            "name": "main"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Succeeded",
+        "containerStatuses": [
+          {
+            "name": "main",
+            "imageID": "registry.example.com/shop/import@sha256:9999999999999999999999999999999999999999999999999999999999999999",
+            "image": "registry.example.com/by-tag:1",
+            "ready": false,
+            "restartCount": 0,
+            "state": {
+              "terminated": {
+                "exitCode": 0,
+                "reason": "Completed"
+              }
+            },
+            "lastState": {}
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "debug",
+        "namespace": "shop",
+        "labels": {}
+      },
+      "spec": {
+        "restartPolicy": "Never",
+        "containers": [
+          {
+            "name": "main"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Running",
+        "containerStatuses": [
+          {
+            "name": "main",
+            "imageID": "registry.example.com/shop/debug:local",
+            "image": "registry.example.com/by-tag:1",
+            "ready": true,
+            "restartCount": 0,
+            "state": {
+              "running": {
+                "startedAt": "2099-01-01T00:00:00Z"
+              }
+            },
+            "lastState": {}
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "control-node-1",
+        "namespace": "infra",
+        "labels": {
+          "tier": "control-plane"
+        },
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "kind": "Node",
+            "name": "node-1",
+            "controller": true
+          }
+        ]
+      },
+      "spec": {
+        "restartPolicy": "Always",
+        "containers": [
+          {
+            "name": "main"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Running",
+        "containerStatuses": [
+          {
+            "name": "main",
+            "imageID": "registry.example.com/infra/control@sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+            "image": "registry.example.com/by-tag:1",
+            "ready": true,
+            "restartCount": 0,
+            "state": {
+              "running": {
+                "startedAt": "2099-01-01T00:00:00Z"
+              }
+            },
+            "lastState": {}
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "dns-1",
+        "namespace": "kube-system",
+        "labels": {
+          "app": "dns"
+        },
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "kind": "DaemonSet",
+            "name": "dns",
+            "controller": true
+          }
+        ]
+      },
+      "spec": {
+        "restartPolicy": "Always",
+        "containers": [
+          {
+            "name": "main"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Running",
+        "containerStatuses": [
+          {
+            "name": "main",
+            "imageID": "registry.example.com/dns@sha256:8888888888888888888888888888888888888888888888888888888888888888",
+            "image": "registry.example.com/by-tag:1",
+            "ready": true,
+            "restartCount": 0,
+            "state": {
+              "running": {
+                "startedAt": "2099-01-01T00:00:00Z"
+              }
+            },
+            "lastState": {}
+          }
+        ]
+      }
+    }
+  ],
+  "replicasets": [
+    {
+      "metadata": {
+        "name": "api-5d9c",
+        "namespace": "shop",
+        "ownerReferences": [
+          {
+            "apiVersion": "apps/v1",
+            "kind": "Deployment",
+            "name": "api",
+            "controller": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "worker-7f4b",
+        "namespace": "shop"
+      }
+    },
+    {
+      "metadata": {
+        "name": "web-6c8d",
+        "namespace": "shop",
+        "ownerReferences": [
+          {
+            "apiVersion": "apps/v1",
+            "kind": "Deployment",
+            "name": "web",
+            "controller": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "web-old",
+        "namespace": "shop",
+        "ownerReferences": [
+          {
+            "apiVersion": "apps/v1",
+            "kind": "Deployment",
+            "name": "web",
+            "controller": true
+          }
+        ]
+      }
+    }
+  ]
+}
