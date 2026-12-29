@@ -1,0 +1,192 @@
+{
+  "version": 1,
+  "listed_at": "2099-01-01T12:00:00+00:00",
+  "pods": [
+    {
+      "namespace": "shop",
+      "name": "api-5d9c-1",
+      "restart_policy": "Always",
+      "owner": {
+        "kind": "Deployment",
+        "name": "api"
+      },
+      "labels": {
+        "app": "api",
+        "team": "payments"
+      },
+      "deleting": false,
+      "finished": false,
+      "containers": [
+        {
+          "image_id": "registry.example.com/shop/migrate@sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "state": "terminated",
+          "exit_code": 0,
+          "restart_policy": null,
+          "init": true
+        },
+        {
+          "image_id": "registry.example.com/shop/proxy@sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "state": "running",
+          "exit_code": null,
+          "restart_policy": "Always",
+          "init": true
+        },
+        {
+          "image_id": "registry.example.com/shop/api@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "state": "running",
+          "exit_code": null,
+          "restart_policy": null,
+          "init": false
+        }
+      ]
+    },
+    {
+      "namespace": "shop",
+      "name": "worker-7f4b-1",
+      "restart_policy": "Always",
+      "owner": {
+        "kind": "ReplicaSet",
+        "name": "worker-7f4b"
+      },
+      "labels": {
+        "app.kubernetes.io/name": "worker"
+      },
+      "deleting": false,
+      "finished": false,
+      "containers": [
+        {
+          "image_id": "registry.example.com/shop/api@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "state": "waiting",
+          "exit_code": 1,
+          "restart_policy": null,
+          "init": false
+        }
+      ]
+    },
+    {
+      "namespace": "shop",
+      "name": "web-6c8d-1",
+      "restart_policy": "Always",
+      "owner": {
+        "kind": "Deployment",
+        "name": "web"
+      },
+      "labels": {
+        "app": "web"
+      },
+      "deleting": false,
+      "finished": false,
+      "containers": [
+        {
+          "image_id": "",
+          "state": "waiting",
+          "exit_code": null,
+          "restart_policy": null,
+          "init": false
+        }
+      ]
+    },
+    {
+      "namespace": "shop",
+      "name": "web-old-1",
+      "restart_policy": "Always",
+      "owner": {
+        "kind": "Deployment",
+        "name": "web"
+      },
+      "labels": {
+        "app": "web"
+      },
+      "deleting": true,
+      "finished": false,
+      "containers": [
+        {
+          "image_id": "registry.example.com/shop/web@sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "state": "running",
+          "exit_code": null,
+          "restart_policy": null,
+          "init": false
+        }
+      ]
+    },
+    {
+      "namespace": "shop",
+      "name": "store-0",
+      "restart_policy": "Always",
+      "owner": {
+        "kind": "StatefulSet",
+        "name": "store"
+      },
+      "labels": {
+        "app": "store"
+      },
+      "deleting": false,
+      "finished": false,
+      "containers": [
+        {
+          "image_id": "registry.example.com/shop/store@sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "state": "running",
+          "exit_code": null,
+          "restart_policy": null,
+          "init": false
+        }
+      ]
+    },
+    {
+      "namespace": "shop",
+      "name": "store-1",
+      "restart_policy": "Always",
+      "owner": {
+        "kind": "StatefulSet",
+        "name": "store"
+      },
+      "labels": {
+        "app": "store"
+      },
+      "deleting": false,
+      "finished": true,
+      "containers": []
+    },
+    {
+      "namespace": "shop",
+      "name": "debug",
+      "restart_policy": "Never",
+      "owner": null,
+      "labels": {},
+      "deleting": false,
+      "finished": false,
+      "containers": [
+        {
+          "image_id": "registry.example.com/shop/debug:local",
+          "state": "running",
+          "exit_code": null,
+          "restart_policy": null,
+          "init": false
+        }
+      ]
+    },
+    {
+      "namespace": "infra",
+      "name": "control-node-1",
+      "restart_policy": "Always",
+      "owner": {
+        "kind": "Node",
+        "name": "node-1"
+      },
+      "labels": {
+        "tier": "control-plane"
+      },
+      "deleting": false,
+      "finished": false,
+      "containers": [
+        {
+          "image_id": "registry.example.com/infra/control@sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+          "state": "running",
+          "exit_code": null,
+          "restart_policy": null,
+          "init": false
+        }
+      ]
+    }
+  ]
+}
